@@ -1,88 +1,91 @@
 # Mind Ignite earning dashboard
 
 A dashboard for blog writing and AI training work.
-Website: GitHub Pages. Data: Google Sheet through Apps Script. Optional copy: MySQL.
 
-**Order:** 1. Sheet and Apps Script → 2. Link the website → 3. GitHub → 4. Test → 5. MySQL (optional)
+- Live site: https://khanriyazi.github.io/Dashboard/
+- Data: Google Sheet through Apps Script
+- Optional copy: an online MySQL database
+
+## Update an existing setup
+1. Replace `Code.gs` in Apps Script, then **Deploy > Manage deployments > New version**.
+2. Open your `/exec` URL. It must show `"version":"v5"`.
+3. Upload the other files to GitHub.
+4. On the device with your latest data, click **Save to Sheet**. On other devices, **Load from Sheet**.
+
+**Your data:** tabs `data`, `links`, `library`, `settings` and `backup`. Use **Export CSV** or **Download backup** for your own copy. Run `restoreLastBackup` to undo the last save.
 
 ## 1. Google Sheet and Apps Script
-1. Open https://sheets.google.com and create a blank Sheet. Name it `Mind Ignite data`.
-2. In the Sheet, click **Extensions > Apps Script**.
-3. Delete the sample code, paste all of `Code.gs`, and click **Save**.
-4. Open **Project Settings** (gear icon) > **Script properties** > **Add script property**.
-   - Property: `API_KEY`
-   - Value: your own long secret, 20 or more characters
-5. Go back to **Editor**, choose `testSetup` in the function list, and click **Run**.
-6. Allow the permissions. If Google says the app is not verified, and this is your own code, click **Advanced** and continue.
-7. Click **Deploy > New deployment**, choose type **Web app**.
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-8. Click **Deploy** and copy the URL ending in `/exec`.
+1. Create a Sheet named `Mind Ignite data`, then open **Extensions > Apps Script**.
+2. Paste all of `Code.gs` and click **Save**.
+3. **Project Settings > Script properties**: add `API_KEY` with your own long secret.
+4. In the editor, choose `testSetup`, click **Run** and allow the permissions.
+5. **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**.
+6. Copy the URL ending in `/exec`.
 
-You do not need to create any columns. The script makes a tab called `data`.
+## 2. Website
+1. In `sync.js`, set `const API_URL` to your `/exec` URL.
+2. Upload the files to the `Dashboard` repository.
+3. **Settings > Pages > Deploy from a branch > main > / (root)**.
 
-## 2. Link the website to the Sheet
-Open `sync.js` and change this line:
+## 3. Test the Sheet
+Add an entry, click **Save to Sheet**, and check the `data` tab.
+**Save replaces all rows in that tab.** On a new device, click **Load from Sheet** first.
 
-```js
-const API_URL = 'PASTE_WEB_APP_URL';
+## 4. MySQL setup (optional)
+You need an online database. MySQL on your own laptop will not work.
+Aiven's free MySQL plan has been retired, so these steps use **TiDB Cloud Starter**, which is MySQL-compatible and has a free quota. Check current terms when you sign up.
+
+### 4.1 Create the database
+1. Sign up at https://tidbcloud.com and create a **Starter** instance. Keep the spending limit at 0.
+2. Open **Connect**, choose the **Public** endpoint and generate a password.
+3. Note the host, port (`4000`), user (keep the prefix, such as `abc123.root`) and password.
+
+### 4.2 Add Script properties
+| Property | Value |
+|---|---|
+| `DB_URL` | `jdbc:mysql://HOST:4000/test` |
+| `DB_USER` | the full user name |
+| `DB_PASS` | the password |
+
+Replace `HOST` with your host. Do not put the user or password inside `DB_URL`.
+
+### 4.3 Connect
+1. Run `testSetup`. Success is `MySQL connected`.
+2. If it reports an SSL or TLS error, add a property `DB_CA` containing the CA certificate named on TiDB's TLS connection page (the whole text, including the BEGIN and END lines). Run again.
+3. **Deploy > Manage deployments > pencil > New version > Deploy**.
+4. On the website: **Save to Sheet**, then **My links > Copy Sheet data to MySQL**.
+5. Check in TiDB's SQL editor:
+
+```sql
+SELECT * FROM test.dashboard_items;
+-- also: dashboard_links, dashboard_library, dashboard_settings
 ```
 
-Put your `/exec` URL between the quotes. Do **not** put the API key in any file.
+### 4.4 If Apps Script cannot connect: use Colab
+This does not use the website button.
 
-## 3. Publish on GitHub Pages
-**Option A: inside your existing site**
-1. Open your `SAAS-with-Appscript` repository.
-2. **Add file > Upload files**, drag in the whole `dashboard` folder, and **Commit changes**.
-3. Your page: `https://khanriyazi.github.io/SAAS-with-Appscript/dashboard/`
+1. Upload `sheet_to_mysql.ipynb` to Colab.
+2. Add two Colab **Secrets** and allow notebook access:
+   - `SHEET_URL`: your Google Sheet address
+   - `MYSQL_URL`: `mysql+pymysql://USER:PASSWORD@HOST:4000/test`
+3. Run it in Google Colab, not on your PC: **Runtime > Run all**. Rows go to the table `work_items`.
 
-**Option B: a new repository**
-1. Create a public repository.
-2. Upload the files inside the folder, so `index.html` is at the top level.
-3. **Settings > Pages > Deploy from a branch > main > / (root) > Save**.
-4. Wait a few minutes, then open the address shown there.
+If the password has symbols such as `@` or `#`, generate one with only letters and numbers.
 
-## 4. Test
-1. Open your page and add one entry.
-2. Click **Save to Sheet** and enter your API key.
-3. Open the Sheet. The `data` tab should show your rows.
-4. Click **Admin data** and enter the key. The same rows should appear.
-
-**Save to Sheet replaces all rows in the `data` tab.** On a new phone or laptop, click **Load from Sheet** first.
-
-Then open **My links** and save your Sheet, Apps Script and website addresses.
-
-## 5. MySQL (optional)
-You need an online MySQL database that accepts connections from Google Apps Script.
-
-1. Add these script properties:
-
-| Property | Example |
+## 5. Problems
+| Message | What to do |
 |---|---|
-| `DB_URL` | `jdbc:mysql://HOST:PORT/DATABASE` |
-| `DB_USER` | your database user |
-| `DB_PASS` | your database password |
+| MySQL not set up (optional) | `DB_URL` is missing. Check the property name |
+| Add DB_URL, DB_USER and DB_PASS | One property is missing or empty |
+| DB_URL must start with jdbc:mysql:// | Remove `mysql://` or other text before it |
+| Access denied | Check the full user name and password |
+| Cannot connect or timeout | Check host, port and the database firewall |
+| SSL or insecure transport | Add `DB_CA`, or use Colab (4.4) |
+| Unknown database | Use `test`, or create the database first |
+| Wrong key | Check `API_KEY` |
+| Saved undefined rows to MySQL | Old deployment. Deploy a new version |
 
-2. Run `testSetup`. The log should say `MySQL connected`.
-3. **Save to Sheet**, then **My links > Copy Sheet data to MySQL**.
-
-The rows go to the table `dashboard_items`.
-
-The Colab notebook `sheet_to_mysql.ipynb` is a second method. It needs the Colab secrets `SHEET_URL` and `MYSQL_URL`, and writes to the table `work_items`.
-
-## After changing Code.gs
-**Deploy > Manage deployments > pencil icon > Version: New version > Deploy.**
-This keeps the same URL.
-
-## Problems
-| What you see | What to do |
-|---|---|
-| Wrong key | Check `API_KEY` for extra spaces |
-| Failed to fetch | Check the `/exec` URL and that access is **Anyone** |
-| Old behaviour after a code change | Deploy a new version |
-| Sheet is empty | Click **Save to Sheet** first |
-| MySQL connection fails | Check host, port, user, password, SSL and allowed IP addresses |
-| Page shows 404 | Check the folder name and wait a few minutes |
+**Firewall:** if your database restricts IP addresses, allow Google's ranges from https://www.gstatic.com/ipranges/goog.json. Opening it to all addresses is simpler but less safe.
 
 ## Keep it safe
-Never put passwords or API keys in GitHub, the website files or **My links**.
+Never put passwords or keys in GitHub, website files, **My links** or screenshots.

@@ -8,10 +8,11 @@ const LIB = [
   ['Wyzant', 'https://www.wyzant.com', 'Online tutoring'],
   ['Google Forms', 'https://forms.google.com', 'Workshop registration'],
   ['Canva', 'https://www.canva.com', 'Posters and slides'],
-  ['Kaggle Learn', 'https://www.kaggle.com/learn', 'Lesson material']
+  ['Kaggle Learn', 'https://www.kaggle.com/learn', 'Lesson material'],
+  ['My Website', 'https://khanriyazi.in/', 'Hello world']
 ];
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 let mine = load('mi-links', {}), extra = load('mi-library', []);
 
 const link = (name, url) => `<a class="btn btn-outline-primary btn-sm me-1 mb-1" target="_blank" rel="noopener" href="${esc(url)}">${esc(name)}</a>`;
@@ -40,7 +41,7 @@ function showLibrary() {
       <button class="btn btn-primary btn-sm">Add link</button></form>` + closeBtn;
 }
 function showMine() {
-  const found = [['All my Sheets', 'https://sheets.google.com'], ['Apps Script projects', 'https://script.google.com'], ['Colab', 'https://colab.research.google.com']];
+  const found = [['All my Sheets', 'https://sheets.google.com'], ['Apps Script projects', 'https://script.google.com'], ['Colab', 'https://colab.research.google.com'], ['Google-sheet', 'https://docs.google.com/spreadsheets/d/1nEzl7O7uJFwYFJX-oc8FLRic_hzhK6C8wkS-ns7aR4w/edit?gid=643385662#gid=643385662']];
   dlg.innerHTML = `<h2>My links</h2><div class="mb-2">${found.map(x => link(...x)).join('')}</div>
     <button class="btn btn-success btn-sm mb-2" data-mysql>Copy Sheet data to MySQL</button>` +
     Object.entries(mine).map(([n, u]) => `<div>${link(n, u)}<button class="btn btn-link btn-sm text-danger" data-remove="${esc(n)}">Remove</button></div>`).join('') +

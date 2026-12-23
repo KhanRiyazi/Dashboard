@@ -1,29 +1,38 @@
 const KEY = 'mi-dashboard-v1', PER = 5;
 let GOAL = 10000;
 try { GOAL = Number(localStorage.getItem('mi-goal')) || GOAL; } catch (e) {}
-const sample = {
-  blog: [['Python basics for students', 100, 1200], ['SQL in daily life', 70, 450], ['What is FastAPI', 40, 0],
-         ['AI tools for teachers', 90, 800], ['Statistics with cricket', 20, 0], ['Build a chatbot', 60, 300]],
-  ai: [['Prompt writing workshop', 100, 2500], ['Python for data class', 75, 1500], ['Machine learning intro', 30, 0]]
-};
-const toItems = a => a.map(([title, progress, earned]) => ({ title, progress, earned, done: progress === 100 }));
-let data = { blog: toItems(sample.blog), ai: toItems(sample.ai) };
+let data = { blog: [], ai: [] };
 try { data = JSON.parse(localStorage.getItem(KEY)) || data; } catch (e) {}
 let tab = 'blog', page = 1;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
 
-const now = new Date();
-for (let i = 0; i < 6; i++) {
-  const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-  $('#month').add(new Option(d.toLocaleString('en', { month: 'long', year: 'numeric' }),
-    `${d.getFullYear()}-${d.getMonth()}`));
+// Month values are "year-month", with January = 0
+const today = new Date();
+const thisMonth = `${today.getFullYear()}-${today.getMonth()}`;
+Object.values(data).flat().forEach(x => x.month ||= thisMonth);
+
+// FIXED: list every month that has data, so older entries are never hidden
+function fillMonths() {
+  const months = new Set();
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+    months.add(`${d.getFullYear()}-${d.getMonth()}`);
+  }
+  Object.values(data).flat().forEach(x => /^\d{4}-\d{1,2}$/.test(x.month) || (x.month = thisMonth));
+  Object.values(data).flat().forEach(x => months.add(x.month));
+  const chosen = $('#month').value || thisMonth;
+  const order = m => m.split('-')[0] * 12 + Number(m.split('-')[1]);
+  $('#month').replaceChildren(...[...months].sort((a, b) => order(b) - order(a)).map(m => {
+    const [y, n] = m.split('-').map(Number);
+    return new Option(new Date(y, n, 1).toLocaleString('en', { month: 'long', year: 'numeric' }), m);
+  }));
+  $('#month').value = months.has(chosen) ? chosen : thisMonth;
 }
-const thisMonth = $('#month').value;
-Object.values(data).flat().forEach(x => x.month ??= thisMonth);
 
 function render() {
+  fillMonths();
   const list = data[tab].filter(x => x.month === $('#month').value);
   const earned = list.reduce((s, x) => s + x.earned, 0);
   const done = list.filter(x => x.done).length;
@@ -54,7 +63,8 @@ function render() {
       <td><div class="form-check form-switch"><input class="form-check-input" type="checkbox" data-done="${id}" ${x.done ? 'checked' : ''}><label>${x.done ? 'Done' : 'Pending'}</label></div></td>
       <td>${x.earned.toLocaleString('en-IN')}</td><td><button class="btn btn-sm btn-link text-danger" data-del="${id}">Delete</button></td></tr>`;
   }).join('') || '<tr><td colspan="6">Nothing for this month yet. Add your first item below.</td></tr>';
-  $('#total').textContent = `Total ${list.length} items`;
+  const allTime = Object.values(data).flat().reduce((s, x) => s + x.earned, 0);
+  $('#total').textContent = `${list.length} items this month. All-time earned ₹${allTime.toLocaleString('en-IN')}`;
   $('#pages').innerHTML = Array.from({ length: pages }, (_, i) =>
     `<li class="page-item ${i + 1 === page ? 'active' : ''}"><button class="page-link" data-page="${i + 1}">${i + 1}</button></li>`).join('');
 }

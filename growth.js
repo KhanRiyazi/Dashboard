@@ -19,12 +19,6 @@ const HELP = [
   [['National Career Service', 'https://www.ncs.gov.in']],
   [['Government e-Marketplace', 'https://gem.gov.in']]
 ];
-const FLOW = [['Internshala', 'https://internshala.com'], ['Upwork', 'https://www.upwork.com'], ['Fiverr', 'https://www.fiverr.com'],
-  ['Freelancer', 'https://www.freelancer.com'], ['Unstop contests', 'https://unstop.com'], ['Devpost hackathons', 'https://devpost.com'],
-  ['National Career Service', 'https://www.ncs.gov.in'], ['Government e-Marketplace', 'https://gem.gov.in'],
-  ['Udyam registration', 'https://udyamregistration.gov.in'], ['Startup India', 'https://www.startupindia.gov.in'], ['myScheme', 'https://www.myscheme.gov.in']];
-
-document.querySelector('#ticker').innerHTML = [...FLOW, ...FLOW].map(x => link(...x)).join('');
 document.head.insertAdjacentHTML('beforeend', `<style>
 .ticker{overflow:hidden;white-space:nowrap}#ticker{display:inline-block;animation:flow 90s linear infinite}
 .ticker:hover #ticker,.ticker:focus-within #ticker{animation-play-state:paused}
