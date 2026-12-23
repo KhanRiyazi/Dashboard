@@ -1,5 +1,5 @@
 // Paste your Apps Script web app URL (ends in /exec)
-const API_URL = 'PASTE_WEB_APP_URL';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzbUxr2KmSqEw9wdMZdqAWew5S7sUN7LKKv2JRtMkh6jgep5NCuWLQra-OKQunmhHH7Uw/exec';
 
 async function callSheet(action) {
   const key = sessionStorage.getItem('mi-key') || prompt('Enter your API key');
