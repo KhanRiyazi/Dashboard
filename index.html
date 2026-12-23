@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mind Ignite dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={prefix:'tw-',corePlugins:{preflight:false}}</script>
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="tw-text-center tw-font-bold tw-mb-4"><span class="logo">MI</span><br>Mind Ignite</div>
+    <div class="border rounded-3 p-2 mb-3"><b>Rizwan Ali</b><br><small class="text-secondary">STEM and AI trainer</small></div>
+    <nav>
+      <a class="on" href="#top">Dashboard</a>
+      <a href="#data">Blog and training list</a>
+      <a href="#add">Add new</a>
+      <a href="https://khanriyazi.github.io/SAAS-with-Appscript/">Main site</a>
+    </nav>
+  </aside>
+
+  <main id="top">
+    <header class="tw-flex tw-flex-wrap tw-items-center tw-gap-3 tw-mb-3">
+      <div><h1 class="h4 mb-0">Hi, Rizwan 👋</h1><small class="text-secondary">Welcome to your dashboard</small></div>
+      <select id="month" class="form-select tw-w-48" aria-label="Month"></select>
+      <button id="theme" class="btn btn-outline-secondary btn-sm tw-ml-auto">Change theme</button>
+    </header>
+
+    <div class="btn-group mb-3" role="group">
+      <button class="btn btn-outline-primary active" data-tab="blog">Blog writing</button>
+      <button class="btn btn-outline-primary" data-tab="ai">AI training</button>
+    </div>
+
+    <section class="box tw-grid tw-grid-cols-2 md:tw-grid-cols-4 tw-gap-3" id="info"></section>
+
+    <section class="tw-grid lg:tw-grid-cols-3 tw-gap-3 tw-my-3">
+      <div class="box"><h2>Earning sources</h2><div id="sources"></div></div>
+      <div class="box text-center"><h2>Monthly goal</h2><div class="gauge" id="gauge"><div><b id="pct"></b><small id="goalText"></small></div></div></div>
+      <div class="box blue"><h2 id="countLabel"></h2><div class="display-6 fw-bold" id="count"></div>
+        <svg viewBox="0 0 120 40" width="100%" height="60" aria-hidden="true"><polyline id="spark" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+    </section>
+
+    <section class="box" id="data">
+      <h2 id="tableTitle"></h2>
+      <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>No</th><th>Title</th><th>Progress</th><th>Status</th><th>Earned (₹)</th><th></th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+      <div class="tw-flex tw-justify-between"><small id="total"></small><ul class="pagination pagination-sm mb-0" id="pages"></ul></div>
+    </section>
+
+    <form class="box mt-3 tw-grid md:tw-grid-cols-4 tw-gap-2" id="add">
+      <input class="form-control" name="title" placeholder="Title" required>
+      <input class="form-control" name="progress" type="number" min="0" max="100" placeholder="Progress %" required>
+      <input class="form-control" name="earned" type="number" min="0" placeholder="Earned ₹" required>
+      <button class="btn btn-primary">Add to list</button>
+    </form>
+    <div class="ticker box mt-3"><div id="ticker"></div></div>
+    <button id="pause" type="button" class="btn btn-link btn-sm">Stop moving icons</button>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+<script src="sync.js"></script>
+<script src="library.js"></script>
+<script src="admin.js"></script>
+<script src="growth.js"></script>
+<script src="marquee.js"></script>
+</body>
+</html>

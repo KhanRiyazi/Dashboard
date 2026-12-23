@@ -1,0 +1,60 @@
+$blue: #1570ef;
+$side: 230px;
+:root { --bg: #f6f7fb; --card: #fff; --ink: #14161f; --line: #e6e8ef; }
+[data-bs-theme="dark"] { --bg: #12141c; --card: #1b1e29; --ink: #eef0f6; --line: #2c3040; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 Inter, system-ui, sans-serif; }
+.app { display: grid; grid-template-columns: $side 1fr; min-height: 100vh; }
+.side {
+  background: var(--card); border-right: 1px solid var(--line); padding: 20px 14px;
+  .logo { display: inline-block; background: #111; color: #fff; border-radius: 14px; padding: 10px 14px; }
+  nav a {
+    display: block; padding: 9px 12px; border-radius: 8px; color: var(--ink); text-decoration: none;
+    &.on, &:hover { background: var(--line); font-weight: 600; }
+  }
+}
+main { padding: 20px; min-width: 0; }
+h2 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.blue { background: rgba($blue, .1); svg { color: $blue; } }
+.table { --bs-table-bg: transparent; }
+.progress { height: 6px; width: 140px; }
+.gauge {
+  --p: 0; width: 160px; height: 160px; margin: auto; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient($blue calc(var(--p) * 1%), var(--line) 0);
+  > div { width: 130px; height: 130px; border-radius: 50%; background: var(--card); display: flex; flex-direction: column; justify-content: center; }
+  b { font-size: 30px; }
+}
+@media (max-width: 768px) {
+  .app { grid-template-columns: 1fr; }
+  .side { border-right: 0; nav { display: flex; flex-wrap: wrap; } }
+}
+
+// Phones and small screens
+.ticker { max-width: 100%; }
+#info, #add, main > section { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) {
+  #info, #add { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  main > section.lg\:tw-grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .app { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .side {
+    min-width: 0; padding: 8px;
+    > div { display: none; }
+    nav { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  }
+  main { padding: 10px; }
+  #info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  header .form-select { width: 100%; }
+  header .btn { flex: 1 1 40%; margin-left: 0; }
+}
+@media (max-width: 600px) {
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table tr { border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  .table td { border: 0; padding: 3px 0; overflow-wrap: anywhere; }
+  .table td:nth-child(1) { display: none; }
+  .table td:nth-child(5)::before { content: "Earned ₹ "; }
+}
