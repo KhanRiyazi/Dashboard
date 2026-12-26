@@ -8,7 +8,7 @@ A dashboard for blog writing and AI training work.
 
 ## Update an existing setup
 1. Replace `Code.gs` in Apps Script, then **Deploy > Manage deployments > New version**.
-2. Open your `/exec` URL. It must show `"version":"v5"`.
+2. Open your `/exec` URL. It must show `"version":"v6"`.
 3. Upload the other files to GitHub.
 4. On the device with your latest data, click **Save to Sheet**. On other devices, **Load from Sheet**.
 

@@ -4,7 +4,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzbUxr2KmSqEw9wdMZdqAWe
 const status = document.createElement('small');
 status.textContent = 'Not synced yet';
 let busy = false;
-const collect = () => ({ data, extra: { links: mine, library: extra, goal: GOAL, steps } });
+const collect = () => ({ data, extra: { links: mine, library: extra, goal: GOAL, steps, workspaces: spaces } });
 const snapshot = () => JSON.stringify(collect());
 let saved = '';
 
@@ -32,12 +32,14 @@ async function callSheet(action, quiet) {
         mine = x.links; extra = x.library; steps = x.steps; GOAL = x.goal || GOAL;
         keep('mi-links', mine); keep('mi-library', extra); keep('mi-roadmap', steps); keep('mi-goal', GOAL);
       }
+      if (x.workspaces) { spaces = x.workspaces; keep('mi-workspaces', spaces); }
       render();
       saved = snapshot();
     }
     if (action === 'save') {
       if (!json.rev) throw new Error('Deploy the new Code.gs first');
       saved = sent;
+      if (spaces.length && json.workspaces === undefined) throw new Error('Workspaces were not saved. Deploy Code.gs v7');
     }
     if (json.rev !== undefined) localStorage.setItem('mi-rev', json.rev);
     status.textContent = `Synced ${new Date().toLocaleTimeString()}`;
